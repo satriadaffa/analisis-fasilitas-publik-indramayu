@@ -131,3 +131,45 @@ Analisis spasial per kecamatan seperti ini adalah fondasi perencanaan kota cerda
 
 ---
 Dibuat oleh Satria Daffa (satriadaffa), mahasiswa Sistem Informasi Kota Cerdas, Politeknik Negeri Indramayu.
+
+---
+
+## Backend API — Versi Go
+
+Selain versi Python (`api.py`, FastAPI, port 8000), API yang sama juga
+dibangun ulang memakai **Go dengan standard library saja** (`net/http`,
+`encoding/csv`, `encoding/json`) tanpa framework eksternal. Kodenya ada di
+folder `go-api/` dan datanya tetap dibaca dari
+`data/fasilitas_indramayu.csv`.
+
+Cara menjalankan (dari folder `go-api/`):
+
+```bash
+cd go-api
+go run .
+# atau build dulu:
+go build -o indramayu-go-api.exe .
+./indramayu-go-api.exe
+```
+
+Server versi Go berjalan di **port 8080** (`http://localhost:8080`),
+jadi bisa jalan bersamaan dengan versi Python di port 8000.
+
+Endpointnya sama persis dengan versi Python:
+
+| Endpoint | Keterangan |
+|---|---|
+| `GET /` | Info API dan daftar endpoint |
+| `GET /health` | Status server dan total fasilitas |
+| `GET /fasilitas` | Daftar fasilitas, filter `kategori`, `grup`, `amenity`, `kecamatan`, `search`, plus `limit`/`offset` |
+| `GET /fasilitas/{id}` | Detail satu fasilitas berdasarkan nomor baris (0-based) |
+| `GET /statistik` | Ringkasan jumlah per kategori, grup, amenity, dan kecamatan |
+| `GET /kategori` | Daftar kategori dan jumlah fasilitas per kategori |
+
+Contoh:
+
+```bash
+curl http://localhost:8080/health
+curl "http://localhost:8080/fasilitas?kecamatan=Indramayu&limit=5"
+curl http://localhost:8080/kategori
+```
