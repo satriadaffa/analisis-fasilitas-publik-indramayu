@@ -1,0 +1,31 @@
+{
+  "total": 223,
+  "bernama": 124,
+  "persen_bernama": 55.6,
+  "per_kategori": {
+    "Tempat Ibadah": 144,
+    "Sekolah": 48,
+    "Kantor Polisi": 7,
+    "Klinik": 7,
+    "Rumah Sakit": 5,
+    "Pasar": 4,
+    "Perpustakaan": 4,
+    "Perguruan Tinggi / Akademi": 2,
+    "Pemadam Kebakaran": 1,
+    "Praktik Dokter": 1
+  },
+  "per_grup": {
+    "Ibadah": 144,
+    "Pendidikan": 50,
+    "Kesehatan": 13,
+    "Keamanan & Darurat": 8,
+    "Ekonomi": 4,
+    "Layanan Publik": 4
+  },
+  "kategori_terbanyak": "Tempat Ibadah",
+  "grup_terbanyak": "Ibadah",
+  "lat_min": -6.6490514,
+  "lat_max": -6.2842307,
+  "lon_min": 107.8501417,
+  "lon_max": 108.5047982
+}
