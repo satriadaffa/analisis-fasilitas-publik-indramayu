@@ -1,13 +1,16 @@
 # Analisis Fasilitas Publik di Kabupaten Indramayu
 
-Project portfolio Data Analyst: mengambil, membersihkan, menganalisis, dan memetakan data fasilitas publik di Kabupaten Indramayu, Jawa Barat, dari OpenStreetMap.
+Project portfolio Data Analyst: mengambil, membersihkan, menganalisis, dan memetakan data fasilitas publik di Kabupaten Indramayu, Jawa Barat, dari OpenStreetMap, lengkap dengan analisis spasial per kecamatan memakai batas wilayah resmi GADM.
 
 ## Hasil Utama
 
 - Total fasilitas terpetakan yang dianalisis: **223**
+- Fasilitas yang terbukti masuk wilayah resmi Kab. Indramayu hasil spatial join: **166 dari 223**. Sisanya 57 titik berada di kotak bounding box yang ternyata masuk wilayah kabupaten tetangga, ini menunjukkan kenapa analisis berbasis batas wilayah resmi jauh lebih akurat daripada bounding box saja.
 - Kategori terbanyak: **Tempat Ibadah**
 - Grup terbanyak: **Ibadah**
 - Fasilitas yang memiliki nama di OSM: **124 (55.6%)**
+- Kecamatan dengan fasilitas terpetakan terbanyak: **Anjatan (31)**
+- Dari 31 kecamatan resmi, yang belum ada fasilitasnya terpetakan di OSM: **8 kecamatan** (Bongas, Cantigi, Pasekan, Kroya, Krangkeng, Losarang, Lohbener, Sukra)
 
 ## Jumlah per Kategori
 
@@ -18,8 +21,8 @@ Project portfolio Data Analyst: mengambil, membersihkan, menganalisis, dan memet
 | Kantor Polisi | 7 |
 | Klinik | 7 |
 | Rumah Sakit | 5 |
-| Pasar | 4 |
 | Perpustakaan | 4 |
+| Pasar | 4 |
 | Perguruan Tinggi / Akademi | 2 |
 | Pemadam Kebakaran | 1 |
 | Praktik Dokter | 1 |
@@ -32,15 +35,39 @@ Project portfolio Data Analyst: mengambil, membersihkan, menganalisis, dan memet
 | Pendidikan | 50 |
 | Kesehatan | 13 |
 | Keamanan & Darurat | 8 |
-| Ekonomi | 4 |
 | Layanan Publik | 4 |
+| Ekonomi | 4 |
+
+## Analisis per Kecamatan
+
+Setiap titik fasilitas dipasangkan ke kecamatannya dengan uji point-in-polygon terhadap batas kecamatan GADM level 3. Tabel lengkap 31 kecamatan ada di `output/tabel_per_kecamatan.csv` (termasuk rincian per grup).
+
+10 kecamatan dengan fasilitas terpetakan terbanyak:
+
+| Kecamatan | Jumlah |
+|---|---|
+| Anjatan | 31 |
+| Kandanghaur | 25 |
+| Gabuswetan | 14 |
+| KedokanBunder | 13 |
+| Indramayu | 10 |
+| Jatibarang | 9 |
+| Arahan | 8 |
+| Gantar | 7 |
+| Balongan | 7 |
+| Lelea | 5 |
+
+![Chart per kecamatan](output/chart_per_kecamatan.png)
+
+Catatan penting: angka 0 di sebuah kecamatan berarti **belum ada yang memetakan fasilitas di kecamatan itu di OpenStreetMap**, bukan berarti kecamatannya benar-benar tidak punya fasilitas. Justru kesenjangan cakupan pemetaan antar kecamatan ini adalah temuan kualitas data yang penting sebelum data dipakai mengambil keputusan.
 
 ## Output
 
-- `data/fasilitas_indramayu.csv` : dataset bersih hasil pengambilan data
-- `output/chart_per_kategori.png` : grafik jumlah fasilitas per kategori
-- `output/chart_per_grup.png` : grafik jumlah fasilitas per grup
-- `output/peta_fasilitas.html` : peta interaktif, buka di browser
+- `data/fasilitas_indramayu.csv` : dataset bersih, sekarang dengan kolom kecamatan hasil spatial join
+- `data/kecamatan_indramayu.geojson` : batas 31 kecamatan Kab. Indramayu (filter dari GADM)
+- `output/chart_per_kategori.png`, `output/chart_per_grup.png`, `output/chart_per_kecamatan.png`
+- `output/tabel_per_kecamatan.csv` : jumlah fasilitas per kecamatan per grup
+- `output/peta_fasilitas.html` : peta interaktif choropleth per kecamatan plus titik fasilitas, buka di browser
 - `output/ringkasan.json` : ringkasan statistik
 
 ![Chart per kategori](output/chart_per_kategori.png)
@@ -52,17 +79,17 @@ pip install -r requirements.txt
 python analisis.py
 ```
 
-Script akan mengambil data terbaru dari Overpass API, memperbarui dataset, grafik, peta, dan README ini.
+Script mengambil data fasilitas terbaru dari Overpass API, mengunduh batas kecamatan GADM (dicache di folder data), melakukan spatial join, lalu memperbarui semua output dan README ini.
 
 ## Sumber dan Catatan Data
 
-- Sumber: OpenStreetMap (lisensi ODbL), diambil via Overpass API.
-- Wilayah: bounding box perkiraan Kab. Indramayu (-6.65, 107.85) sampai (-6.15, 108.55).
-- Keterbatasan: OSM adalah data hasil kontribusi sukarelawan, jadi jumlah di sini adalah fasilitas yang **terpetakan di OSM**, bukan jumlah resmi seluruh fasilitas di Indramayu. Kelengkapan nama baru 55.6%, dan cakupan pemetaan bisa berbeda antar wilayah. Analisis ini menunjukkan pola dari data yang tersedia, bukan sensus resmi.
+- Fasilitas: OpenStreetMap (lisensi ODbL), via Overpass API, bounding box perkiraan Kab. Indramayu (-6.65, 107.85) sampai (-6.15, 108.55).
+- Batas kecamatan: GADM versi 4.1 level 3, difilter untuk NAME_2 = Indramayu, menghasilkan 31 kecamatan.
+- Keterbatasan: OSM adalah data kontribusi sukarelawan, jadi angka di sini adalah fasilitas yang **terpetakan**, bukan jumlah resmi. Kelengkapan nama 55.6%, dan cakupan antar kecamatan sangat timpang seperti terlihat di analisis per kecamatan.
 
 ## Kaitan dengan Kota Cerdas
 
-Pemetaan fasilitas publik berbasis data terbuka seperti ini adalah fondasi layanan kota cerdas: pemerintah dan warga bisa melihat sebaran pendidikan, kesehatan, dan layanan darurat, lalu mengidentifikasi wilayah yang cakupannya masih tipis.
+Analisis spasial per kecamatan seperti ini adalah fondasi perencanaan kota cerdas berbasis bukti: sebaran layanan pendidikan, kesehatan, dan darurat bisa dibandingkan antar wilayah administratif, dan wilayah dengan data atau layanan yang masih tipis bisa diprioritaskan, baik untuk pemetaan maupun pembangunan.
 
 ---
 Dibuat oleh Satria Daffa (satriadaffa), mahasiswa Sistem Informasi Kota Cerdas, Politeknik Negeri Indramayu.
