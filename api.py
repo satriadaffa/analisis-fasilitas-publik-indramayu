@@ -22,6 +22,7 @@ CSV_PATH = BASE / "data" / "fasilitas_indramayu.csv"
 def load_fasilitas() -> list[dict]:
     """Baca CSV dan ubah jadi list of dict. id = nomor baris (0-based)."""
     df = pd.read_csv(CSV_PATH, keep_default_na=False)
+    ada_kecamatan = "kecamatan" in df.columns
     records = []
     for idx, row in df.iterrows():
         records.append(
@@ -31,6 +32,7 @@ def load_fasilitas() -> list[dict]:
                 "amenity": str(row["amenity"]),
                 "kategori": str(row["kategori"]),
                 "grup": str(row["grup"]),
+                "kecamatan": str(row["kecamatan"]) if ada_kecamatan else "",
                 "lat": float(row["lat"]),
                 "lon": float(row["lon"]),
                 "operator": str(row["operator"]),
@@ -59,7 +61,7 @@ def root():
         "total_fasilitas": len(FASILITAS),
         "endpoints": {
             "health": "GET /health",
-            "daftar_fasilitas": "GET /fasilitas?kategori=&grup=&amenity=&search=&limit=50&offset=0",
+            "daftar_fasilitas": "GET /fasilitas?kategori=&grup=&amenity=&kecamatan=&search=&limit=50&offset=0",
             "detail_fasilitas": "GET /fasilitas/{id}",
             "statistik": "GET /statistik",
             "dokumentasi": "GET /docs",
@@ -77,6 +79,7 @@ def daftar_fasilitas(
     kategori: str | None = None,
     grup: str | None = None,
     amenity: str | None = None,
+    kecamatan: str | None = None,
     search: str | None = None,
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
@@ -88,6 +91,8 @@ def daftar_fasilitas(
         hasil = [f for f in hasil if f["grup"].lower() == grup.lower()]
     if amenity:
         hasil = [f for f in hasil if f["amenity"].lower() == amenity.lower()]
+    if kecamatan:
+        hasil = [f for f in hasil if f["kecamatan"].lower() == kecamatan.lower()]
     if search:
         hasil = [f for f in hasil if search.lower() in f["nama"].lower()]
 
@@ -113,6 +118,7 @@ def statistik():
     per_kategori = Counter(f["kategori"] for f in FASILITAS)
     per_grup = Counter(f["grup"] for f in FASILITAS)
     per_amenity = Counter(f["amenity"] for f in FASILITAS)
+    per_kecamatan = Counter(f["kecamatan"] for f in FASILITAS if f["kecamatan"])
     bernama = sum(1 for f in FASILITAS if f["nama"])
     total = len(FASILITAS)
     return {
@@ -122,4 +128,5 @@ def statistik():
         "per_kategori": dict(per_kategori.most_common()),
         "per_grup": dict(per_grup.most_common()),
         "per_amenity": dict(per_amenity.most_common()),
+        "per_kecamatan": dict(per_kecamatan.most_common()),
     }

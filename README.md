@@ -72,6 +72,44 @@ Catatan penting: angka 0 di sebuah kecamatan berarti **belum ada yang memetakan 
 
 ![Chart per kategori](output/chart_per_kategori.png)
 
+## Backend API
+
+Dataset di project ini juga disajikan lewat backend API berbasis **FastAPI** (`api.py`), supaya data fasilitas bisa dipakai aplikasi lain, bukan cuma dibaca dari CSV.
+
+Cara menjalankan:
+
+```bash
+pip install -r requirements.txt
+uvicorn api:app --reload
+```
+
+Server jalan di http://127.0.0.1:8000 dan dokumentasi interaktif (Swagger UI) ada di http://127.0.0.1:8000/docs
+
+Endpoint:
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/` | Info API dan daftar endpoint |
+| GET | `/health` | Cek status server, balikin `{"status": "ok", "total_fasilitas": 223}` |
+| GET | `/fasilitas` | Daftar fasilitas. Query opsional: `kategori`, `grup`, `amenity`, `kecamatan`, `search` (cari di nama), `limit` (default 50), `offset` (default 0) |
+| GET | `/fasilitas/{id}` | Detail satu fasilitas berdasarkan id (nomor baris di CSV, mulai dari 0) |
+| GET | `/statistik` | Ringkasan: total, jumlah bernama, dan jumlah per kategori, per grup, per amenity, dan per kecamatan |
+
+Contoh:
+
+```bash
+curl http://127.0.0.1:8000/health
+curl "http://127.0.0.1:8000/fasilitas?grup=Pendidikan&limit=5"
+curl "http://127.0.0.1:8000/fasilitas?kecamatan=Indramayu"
+curl "http://127.0.0.1:8000/fasilitas?search=pasar"
+curl http://127.0.0.1:8000/fasilitas/0
+curl http://127.0.0.1:8000/statistik
+```
+
+Setiap fasilitas memiliki field: `id`, `nama`, `amenity`, `kategori`, `grup`, `kecamatan`, `lat`, `lon`, `operator`, `agama`, `osm_id`.
+
+Catatan: section ini ditambahkan manual. Kalau `analisis.py` dijalankan ulang, README akan dibuat ulang oleh script dan section Backend API ini perlu ditambahkan lagi.
+
 ## Cara Menjalankan Ulang
 
 ```bash
