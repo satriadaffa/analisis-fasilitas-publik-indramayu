@@ -130,3 +130,8 @@ def statistik():
         "per_amenity": dict(per_amenity.most_common()),
         "per_kecamatan": dict(per_kecamatan.most_common()),
     }
+
+@app.get("/kategori")
+def daftar_kategori():
+    hitung = Counter(f["kategori"] for f in FASILITAS)
+    return {"total_kategori": len(hitung), "data": dict(hitung.most_common())}
